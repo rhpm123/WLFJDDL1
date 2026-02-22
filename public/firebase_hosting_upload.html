@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase 호스팅 이미지 업로드</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --light-gray: #f5f5f5;
+            --border-color: #ddd;
+            --text-color: #333;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+            --warning-color: #ff9800;
+            --info-color: #2196F3;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h2 {
+            color: var(--primary-color);
+        }
+
+        h1 {
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 15px;
+            margin-top: 0;
+            font-size: 2rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-top: 30px;
+        }
+
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--light-gray);
+        }
+
+        .status {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .success {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid var(--success-color);
+            color: #2e7d32;
+        }
+
+        .error {
+            background-color: rgba(244, 67, 54, 0.1);
+            border-left: 4px solid var(--error-color);
+            color: #c62828;
+        }
+
+        .info {
+            background-color: rgba(33, 150, 243, 0.1);
+            border-left: 4px solid var(--info-color);
+            color: #0d47a1;
+        }
+
+        .warning {
+            background-color: rgba(255, 152, 0, 0.1);
+            border-left: 4px solid var(--warning-color);
+            color: #ef6c00;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3e8e41;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #0b7dda;
+        }
+
+        .btn-light {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-light:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(76, 175, 80, 0.05);
+        }
+
+        .upload-area.active {
+            border-color: var(--primary-color);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .upload-area.has-image {
+            border-color: var(--secondary-color);
+            background-color: rgba(33, 150, 243, 0.05);
+        }
+
+        .upload-area h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-area img.preview {
+            max-width: 100%;
+            max-height: 160px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .upload-area .filename {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #9e9e9e;
+            margin-bottom: 15px;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--secondary-color);
+            transition: width 0.3s ease;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: white;
+        }
+
+        .file-info span {
+            font-size: 14px;
+        }
+
+        .settings {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        .setting-group {
+            margin-bottom: 15px;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .setting-group input[type="text"],
+        .setting-group input[type="number"],
+        .setting-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+        }
+
+        .deployment-area {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: white;
+        }
+
+        .deployment-area h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+        }
+
+        .command-box {
+            background-color: #1e1e1e;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .status-box {
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .nav-buttons {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .upload-result {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: white;
+            display: none;
+        }
+
+        .image-urls {
+            margin-top: 15px;
+        }
+
+        .url-item {
+            margin-bottom: 10px;
+            word-break: break-all;
+            background-color: var(--light-gray);
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Firebase 호스팅 이미지 업로드</h1>
+        
+        <div id="status-message" class="status info">
+            Firebase 호스팅을 통한 정적 이미지 세트 업로드 시스템입니다.
+        </div>
+        
+        <section class="section">
+            <h2>이미지 업로드</h2>
+            <p>원본 이미지와 수정된 이미지를 업로드하세요. (PNG, JPG, WEBP 형식이 지원됩니다.)</p>
+            
+            <div class="upload-grid">
+                <div id="original-upload" class="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <h3>원본 이미지</h3>
+                    <p>클릭하거나 파일을 끌어다 놓으세요</p>
+                    <input type="file" id="original-file" accept="image/png,image/jpeg,image/webp">
+                    <img class="preview" style="display: none;" alt="원본 이미지 미리보기">
+                    <div class="filename" style="display: none;"></div>
+                </div>
+                
+                <div id="modified-upload" class="upload-area">
+                    <div class="upload-icon">📁</div>
+                    <h3>수정된 이미지</h3>
+                    <p>클릭하거나 파일을 끌어다 놓으세요</p>
+                    <input type="file" id="modified-file" accept="image/png,image/jpeg,image/webp">
+                    <img class="preview" style="display: none;" alt="수정된 이미지 미리보기">
+                    <div class="filename" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <div class="settings">
+                <h3>이미지 세트 설정</h3>
+                
+                <div class="setting-group">
+                    <label for="set-id">세트 ID (선택사항)</label>
+                    <input type="text" id="set-id" placeholder="예: set1, animal_set, 비워두면 자동 생성됩니다">
+                </div>
+                
+                <div class="setting-group">
+                    <label for="set-name">세트 이름</label>
+                    <input type="text" id="set-name" placeholder="예: 숲 속 동물 찾기">
+                </div>
+                
+                <div class="setting-group">
+                    <label for="set-category">카테고리</label>
+                    <select id="set-category">
+                        <option value="nature">자연</option>
+                        <option value="animals">동물</option>
+                        <option value="city">도시</option>
+                        <option value="objects">사물</option>
+                        <option value="people">사람</option>
+                        <option value="cartoon">만화</option>
+                        <option value="other">기타</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group checkbox-group">
+                    <input type="checkbox" id="set-public" checked>
+                    <label for="set-public">공개 이미지 세트 (게임에서 바로 사용 가능)</label>
+                </div>
+            </div>
+            
+            <div class="progress-container" style="display: none;">
+                <div class="progress-bar"></div>
+            </div>
+            
+            <button id="process-button" class="btn btn-primary" disabled>이미지 처리 및 준비</button>
+            <button id="reset-button" class="btn btn-light">초기화</button>
+        </section>
+        
+        <section class="section deployment-area" style="display: none;">
+            <h2>Firebase 호스팅 배포</h2>
+            <p>이미지 세트를 Firebase 호스팅에 배포합니다.</p>
+            
+            <div class="command-box">
+                <code id="deploy-command">firebase deploy --only hosting</code>
+            </div>
+            
+            <p>위 명령어를 실행하여 처리된 이미지를 Firebase 호스팅에 배포하세요.</p>
+            
+            <button id="deploy-button" class="btn btn-secondary">배포 실행</button>
+            <div id="deploy-status" class="status-box"></div>
+        </section>
+        
+        <section class="upload-result" id="upload-result">
+            <h2>업로드 결과</h2>
+            <div id="result-content"></div>
+            
+            <div class="image-urls">
+                <h3>이미지 URL</h3>
+                <div class="url-item" id="original-url"></div>
+                <div class="url-item" id="modified-url"></div>
+            </div>
+        </section>
+        
+        <div class="nav-buttons">
+            <button id="back-button" class="btn btn-light">메인 페이지로 돌아가기</button>
+            <button id="play-button" class="btn btn-primary" disabled>업로드한 이미지로 게임 시작</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    
+    <script>
+        // Firebase 설정
+        const firebaseConfig = {
+            apiKey: "AIzaSyDemoKey123456789123456789123456",
+            authDomain: "spot-difference-game-demo.firebaseapp.com",
+            projectId: "spot-difference-game-demo",
+            storageBucket: "spot-difference-game-demo.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abc123def456"
+        };
+
+        // Firebase 호스팅 URL - 실제 프로젝트 URL로 변경하세요
+        const FIREBASE_HOSTING_URL = "https://test-1f8e4.web.app";
+
+        // DOM 요소
+        const statusMessage = document.getElementById('status-message');
+        const originalUpload = document.getElementById('original-upload');
+        const modifiedUpload = document.getElementById('modified-upload');
+        const originalFileInput = document.getElementById('original-file');
+        const modifiedFileInput = document.getElementById('modified-file');
+        const processButton = document.getElementById('process-button');
+        const resetButton = document.getElementById('reset-button');
+        const deploymentArea = document.querySelector('.deployment-area');
+        const deployButton = document.getElementById('deploy-button');
+        const deployStatus = document.getElementById('deploy-status');
+        const progressContainer = document.querySelector('.progress-container');
+        const progressBar = document.querySelector('.progress-bar');
+        const backButton = document.getElementById('back-button');
+        const playButton = document.getElementById('play-button');
+        const uploadResult = document.getElementById('upload-result');
+        const resultContent = document.getElementById('result-content');
+        const originalUrl = document.getElementById('original-url');
+        const modifiedUrl = document.getElementById('modified-url');
+
+        // 상태 변수
+        let uploadedFiles = {
+            original: null,
+            modified: null
+        };
+        let processedImages = {
+            original: null,
+            modified: null
+        };
+        let currentSetId = null;
+
+        // Firebase 초기화
+        try {
+            firebase.initializeApp(firebaseConfig);
+            console.log("Firebase 초기화 성공");
+            updateStatus("Firebase가 초기화되었습니다.", "info");
+        } catch (error) {
+            console.error("Firebase 초기화 오류:", error);
+            updateStatus("Firebase 초기화 오류: " + error.message, "error");
+        }
+
+        // 이벤트 리스너 설정
+        function setupEventListeners() {
+            // 드래그 앤 드롭 이벤트
+            setupDragDrop(originalUpload, originalFileInput, 'original');
+            setupDragDrop(modifiedUpload, modifiedFileInput, 'modified');
+            
+            // 파일 선택 이벤트
+            originalFileInput.addEventListener('change', (e) => handleFileSelect(e, 'original'));
+            modifiedFileInput.addEventListener('change', (e) => handleFileSelect(e, 'modified'));
+            
+            // 버튼 이벤트
+            processButton.addEventListener('click', processImages);
+            resetButton.addEventListener('click', resetUpload);
+            deployButton.addEventListener('click', deployToHosting);
+            backButton.addEventListener('click', () => window.location.href = 'index.html');
+            playButton.addEventListener('click', startGameWithImages);
+        }
+
+        // 드래그 앤 드롭 이벤트 설정
+        function setupDragDrop(dropArea, fileInput, type) {
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.add('active');
+            });
+            
+            dropArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.remove('active');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.remove('active');
+                
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    handleFile(file, type);
+                }
+            });
+            
+            // 클릭 시 파일 선택 대화상자 열기
+            dropArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+        }
+
+        // 파일 선택 처리
+        function handleFileSelect(event, type) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file, type);
+            }
+        }
+
+        // 파일 처리
+        function handleFile(file, type) {
+            // 이미지 파일 검증
+            if (!file.type.match('image/(jpeg|png|webp)')) {
+                updateStatus(`${type === 'original' ? '원본' : '수정된'} 이미지는 PNG, JPG 또는 WEBP 형식이어야 합니다.`, "error");
+                return;
+            }
+            
+            if (file.size > 10 * 1024 * 1024) {
+                updateStatus(`파일 크기는 10MB 이하여야 합니다.`, "error");
+                return;
+            }
+            
+            // 파일 저장
+            uploadedFiles[type] = file;
+            
+            // 이미지 미리보기
+            displayImagePreview(file, type);
+            
+            // 두 파일이 모두 업로드되었는지 확인
+            checkProcessReady();
+        }
+
+        // 이미지 미리보기 표시
+        function displayImagePreview(file, type) {
+            const dropArea = type === 'original' ? originalUpload : modifiedUpload;
+            const preview = dropArea.querySelector('.preview');
+            const filename = dropArea.querySelector('.filename');
+            const icon = dropArea.querySelector('.upload-icon');
+            const description = dropArea.querySelector('p');
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                filename.textContent = file.name;
+                filename.style.display = 'block';
+                icon.style.display = 'none';
+                description.style.display = 'none';
+                dropArea.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 처리 버튼 활성화 확인
+        function checkProcessReady() {
+            processButton.disabled = !(uploadedFiles.original && uploadedFiles.modified);
+        }
+
+        // 상태 메시지 업데이트
+        function updateStatus(message, type = "info") {
+            statusMessage.textContent = message;
+            statusMessage.className = `status ${type}`;
+        }
+
+        // 이미지 처리 및 Firebase 호스팅 준비
+        async function processImages() {
+            if (!uploadedFiles.original || !uploadedFiles.modified) {
+                updateStatus("두 이미지를 모두 업로드해야 합니다.", "warning");
+                return;
+            }
+            
+            try {
+                updateStatus("이미지 처리 중...", "info");
+                showProgress(true);
+                updateProgress(10);
+                
+                // 이미지 세트 ID 생성 또는 사용자 입력 사용
+                const setIdInput = document.getElementById('set-id');
+                currentSetId = setIdInput.value.trim() || `set${Date.now()}`;
+                
+                // 이미지 처리 로직
+                processedImages.original = await processImage(uploadedFiles.original, 'original');
+                updateProgress(50);
+                processedImages.modified = await processImage(uploadedFiles.modified, 'modified');
+                updateProgress(90);
+                
+                // 이미지 세트 메타데이터 생성
+                const metadata = createMetadata();
+                console.log("메타데이터:", metadata);
+                
+                // 배포 영역 표시
+                deploymentArea.style.display = 'block';
+                updateDeployCommand(currentSetId);
+                
+                updateProgress(100);
+                updateStatus("이미지 처리가 완료되었습니다. 이제 Firebase 호스팅에 배포할 수 있습니다.", "success");
+                
+                // 업로드 결과 표시
+                showUploadResult(currentSetId);
+                
+                // 게임 시작 버튼 활성화
+                playButton.disabled = false;
+                
+            } catch (error) {
+                console.error("이미지 처리 오류:", error);
+                updateStatus("이미지 처리 중 오류가 발생했습니다: " + error.message, "error");
+                showProgress(false);
+            }
+        }
+
+        // 이미지 처리 (크기 조정, 최적화 등)
+        async function processImage(file, type) {
+            return new Promise((resolve, reject) => {
+                try {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            // 이미지 최적화 및 처리
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+                            
+                            // 최대 크기 설정 (필요에 따라 조정)
+                            const MAX_WIDTH = 1280;
+                            const MAX_HEIGHT = 1280;
+                            
+                            let width = img.width;
+                            let height = img.height;
+                            
+                            // 이미지 크기 조정
+                            if (width > MAX_WIDTH || height > MAX_HEIGHT) {
+                                if (width > height) {
+                                    height = Math.round(height * (MAX_WIDTH / width));
+                                    width = MAX_WIDTH;
+                                } else {
+                                    width = Math.round(width * (MAX_HEIGHT / height));
+                                    height = MAX_HEIGHT;
+                                }
+                            }
+                            
+                            // 캔버스 크기 설정
+                            canvas.width = width;
+                            canvas.height = height;
+                            
+                            // 이미지 그리기
+                            ctx.drawImage(img, 0, 0, width, height);
+                            
+                            // 처리된 이미지 반환
+                            resolve({
+                                dataUrl: canvas.toDataURL('image/png'),
+                                width,
+                                height,
+                                originalName: file.name
+                            });
+                        };
+                        
+                        img.onerror = () => {
+                            reject(new Error(`${type} 이미지 로딩 중 오류가 발생했습니다.`));
+                        };
+                        
+                        img.src = e.target.result;
+                    };
+                    
+                    reader.onerror = () => {
+                        reject(new Error(`${type} 파일 읽기 오류`));
+                    };
+                    
+                    reader.readAsDataURL(file);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        }
+
+        // 메타데이터 생성
+        function createMetadata() {
+            return {
+                setId: currentSetId,
+                name: document.getElementById('set-name').value || `이미지 세트 ${currentSetId}`,
+                category: document.getElementById('set-category').value,
+                public: document.getElementById('set-public').checked,
+                uploadedAt: new Date().toISOString(),
+                originalImage: {
+                    width: processedImages.original.width,
+                    height: processedImages.original.height,
+                    filename: processedImages.original.originalName
+                },
+                modifiedImage: {
+                    width: processedImages.modified.width,
+                    height: processedImages.modified.height,
+                    filename: processedImages.modified.originalName
+                }
+            };
+        }
+
+        // 배포 명령어 업데이트
+        function updateDeployCommand(setId) {
+            const command = `firebase deploy --only hosting`;
+            document.getElementById('deploy-command').textContent = command;
+        }
+
+        // Firebase 호스팅에 배포
+        function deployToHosting() {
+            // 실제 배포는 사용자가 터미널에서 수동으로 실행
+            deployStatus.textContent = "Firebase CLI를 사용하여 터미널에서 명령어를 실행하세요. 명령이 완료되면 이미지가 호스팅됩니다.";
+            deployStatus.className = "status-box info";
+            deployStatus.style.display = "block";
+            
+            // 배포 명령 복사 기능 추가 (선택적)
+            const command = document.getElementById('deploy-command').textContent;
+            navigator.clipboard.writeText(command)
+                .then(() => {
+                    alert("배포 명령이 클립보드에 복사되었습니다!");
+                })
+                .catch(err => {
+                    console.error("클립보드 복사 실패:", err);
+                });
+        }
+
+        // 업로드 초기화
+        function resetUpload() {
+            // 파일 입력 초기화
+            originalFileInput.value = '';
+            modifiedFileInput.value = '';
+            
+            // 미리보기 초기화
+            resetUploadArea(originalUpload, '원본 이미지');
+            resetUploadArea(modifiedUpload, '수정된 이미지');
+            
+            // 상태 변수 초기화
+            uploadedFiles = {
+                original: null,
+                modified: null
+            };
+            processedImages = {
+                original: null,
+                modified: null
+            };
+            
+            // UI 초기화
+            processButton.disabled = true;
+            playButton.disabled = true;
+            deploymentArea.style.display = 'none';
+            showProgress(false);
+            uploadResult.style.display = 'none';
+            
+            // 설정 필드 초기화
+            document.getElementById('set-id').value = '';
+            document.getElementById('set-name').value = '';
+            document.getElementById('set-category').selectedIndex = 0;
+            
+            updateStatus("업로드가 초기화되었습니다.", "info");
+        }
+
+        // 업로드 영역 초기화
+        function resetUploadArea(area, typeText) {
+            const preview = area.querySelector('.preview');
+            const filename = area.querySelector('.filename');
+            const icon = area.querySelector('.upload-icon');
+            const description = area.querySelector('p');
+            
+            preview.style.display = 'none';
+            filename.style.display = 'none';
+            icon.style.display = 'block';
+            description.textContent = '클릭하거나 파일을 끌어다 놓으세요';
+            description.style.display = 'block';
+            area.classList.remove('has-image');
+        }
+
+        // 진행 상태 표시
+        function showProgress(show) {
+            progressContainer.style.display = show ? 'block' : 'none';
+        }
+
+        // 진행 상태 업데이트
+        function updateProgress(percent) {
+            progressBar.style.width = `${percent}%`;
+        }
+
+        // 업로드 결과 표시
+        function showUploadResult(setId) {
+            const originalImageUrl = `${FIREBASE_HOSTING_URL}/images/sets/${setId}/original.png`;
+            const modifiedImageUrl = `${FIREBASE_HOSTING_URL}/images/sets/${setId}/modified.png`;
+            
+            resultContent.innerHTML = `
+                <p>이미지 세트 ID: <strong>${setId}</strong></p>
+                <p>배포가 완료되면 다음 URL로 이미지에 접근할 수 있습니다:</p>
+            `;
+            
+            originalUrl.textContent = originalImageUrl;
+            modifiedUrl.textContent = modifiedImageUrl;
+            
+            uploadResult.style.display = 'block';
+        }
+
+        // 업로드한 이미지로 게임 시작
+        function startGameWithImages() {
+            if (!currentSetId) {
+                updateStatus("이미지 세트가 아직 처리되지 않았습니다.", "warning");
+                return;
+            }
+            
+            // 게임 페이지로 이동하며 세트 ID 전달
+            window.location.href = `index.html?set=${currentSetId}`;
+        }
+
+        // 페이지 로드 시 이벤트 리스너 설정
+        document.addEventListener('DOMContentLoaded', setupEventListeners);
+    </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase 이미지 업로드 테스트</title>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2196F3;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .status-box {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f1f8e9;
+            border-radius: 6px;
+            border-left: 4px solid #8bc34a;
+        }
+        .error-box {
+            background-color: #ffebee;
+            border-left-color: #f44336;
+        }
+        #upload-container {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .btn-primary {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1976D2;
+        }
+        .btn-secondary {
+            background-color: #f1f1f1;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+        .btn-secondary:hover {
+            background-color: #e1e1e1;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Firebase 이미지 업로드 테스트</h1>
+        
+        <div id="status-box" class="status-box">
+            Firebase Storage 테스트 페이지가 로드되었습니다.
+        </div>
+        
+        <div id="upload-container">
+            <!-- 이 컨테이너가 Firebase 업로더에 의해 채워집니다 -->
+        </div>
+        
+        <div id="results">
+            <h3>테스트 결과</h3>
+            <pre id="result-log">로그 출력 대기 중...</pre>
+        </div>
+        
+        <div>
+            <button id="back-button" class="btn btn-secondary">메인으로 돌아가기</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK 로드 -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <!-- 테스트 스크립트 -->
+    <script type="module">
+        // Firebase 설정
+        const firebaseConfig = {
+            apiKey: "AIzaSyDemoKey123456789123456789123456",
+            authDomain: "spot-difference-game-demo.firebaseapp.com",
+            projectId: "spot-difference-game-demo",
+            storageBucket: "spot-difference-game-demo.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abc123def456"
+        };
+
+        // 로그 출력 함수
+        function log(message) {
+            const resultLog = document.getElementById('result-log');
+            resultLog.textContent += message + '\n';
+            console.log(message);
+        }
+
+        // 상태 박스 업데이트 함수
+        function updateStatus(message, isError = false) {
+            const statusBox = document.getElementById('status-box');
+            statusBox.textContent = message;
+            
+            if (isError) {
+                statusBox.classList.add('error-box');
+            } else {
+                statusBox.classList.remove('error-box');
+            }
+        }
+
+        // 초기화
+        try {
+            // Firebase 초기화
+            firebase.initializeApp(firebaseConfig);
+            log('Firebase가 초기화되었습니다.');
+
+            // Firebase Storage 사용 가능 여부 확인
+            if (firebase.storage) {
+                log('Firebase Storage를 사용할 수 있습니다.');
+                updateStatus('Firebase가 정상적으로 초기화되었습니다. 이미지 업로드 테스트를 시작할 수 있습니다.');
+            } else {
+                log('Firebase Storage를 사용할 수 없습니다.');
+                updateStatus('Firebase Storage를 사용할 수 없습니다. SDK가 제대로 로드되었는지 확인하세요.', true);
+            }
+        } catch (error) {
+            log('Firebase 초기화 오류: ' + error.message);
+            updateStatus('Firebase 초기화 중 오류가 발생했습니다: ' + error.message, true);
+        }
+
+        // Firebase Storage 유틸리티 및 업로더 모듈 임포트
+        try {
+            const { default: firebaseStorageUtils } = await import('./js/utils/firebaseStorageUtils.js');
+            const { createFirebaseUploader } = await import('./js/utils/firebaseUploader.js');
+            
+            log('Firebase Storage 모듈이 로드되었습니다.');
+            
+            // 업로더 인스턴스 생성
+            const uploader = createFirebaseUploader({
+                container: document.getElementById('upload-container'),
+                onImagePairReady: (imagePair) => {
+                    log('이미지 쌍이 준비되었습니다:');
+                    log(`- 원본 이미지: ${imagePair.original.file.name}`);
+                    log(`- 수정 이미지: ${imagePair.modified.file.name}`);
+                },
+                onUploadComplete: (result) => {
+                    log('업로드가 완료되었습니다:');
+                    log(`- 세트 ID: ${result.setId}`);
+                    log(`- 원본 이미지 URL: ${result.original.url}`);
+                    log(`- 수정 이미지 URL: ${result.modified.url}`);
+                },
+                showAdvancedSettings: true
+            });
+            
+            log('Firebase 업로더가 초기화되었습니다.');
+        } catch (error) {
+            log('모듈 로드 오류: ' + error.message);
+            updateStatus('Firebase Storage 모듈을 로드하는 중 오류가 발생했습니다: ' + error.message, true);
+        }
+
+        // 버튼 이벤트 처리
+        document.getElementById('back-button').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html> 

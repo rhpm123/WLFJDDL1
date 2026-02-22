@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>틀린그림찾기 게임</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- CSS는 Webpack을 통해 주입됩니다 -->
+
+    <style>
+        .admin-link {
+            margin-top: 20px;
+        }
+
+        .admin-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #4a90e2;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .admin-button:hover {
+            background-color: #357bd8;
+        }
+    </style>
+    <!-- favicon 추가 -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔍</text></svg>">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <!-- Background Blobs -->
+    <div class="floating-bg bg-blob-1"></div>
+    <div class="floating-bg bg-blob-2"></div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="login-page">
+        <div class="glass-panel login-card">
+            <h1 class="login-title">Spot the Difference</h1>
+            <p class="login-subtitle">Find the hidden differences in our premium collection</p>
+
+            <div class="login-actions">
+                <button id="login-button" class="glass-button primary" style="width: 100%; margin-bottom: 1rem;">
+                    <span class="auth-loading"></span>
+                    Login with Google
+                </button>
+                <button id="guest-play-button" class="glass-button secondary" style="width: 100%;">
+                    Play as Guest
+                </button>
+            </div>
+
+            <div class="upload-section"
+                style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--glass-border);">
+                <h3 style="margin-bottom: 1rem; color: var(--color-text-muted);">Custom Game</h3>
+                <div style="display: grid; gap: 1rem; margin-bottom: 1rem;">
+                    <input type="file" id="original-upload" class="glass-input" accept="image/*"
+                        placeholder="Original Image">
+                    <input type="file" id="modified-upload" class="glass-input" accept="image/*"
+                        placeholder="Modified Image">
+                </div>
+                <button id="upload-play-button" class="glass-button" disabled style="width: 100%;">
+                    Start Custom Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="game-container" class="app-container" style="display: none;">
+        <header class="app-header glass-panel">
+            <div class="logo">SPOT IT</div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="glass-button icon-only">Theme</button>
+                <button id="logout-button" class="glass-button icon-only">Exit</button>
+            </div>
+        </header>
+
+        <div class="game-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="glass-panel status-card">
+                    <div class="status-item">
+                        <span class="status-label">TIME</span>
+                        <span id="game-timer" class="status-value timer-value">00:00</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">SCORE</span>
+                        <span class="status-value">0</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">FOUND</span>
+                        <span id="progress-text" class="status-value">0/5</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel status-card">
+                    <button id="hint-button" class="glass-button secondary" style="width: 100%; margin-bottom: 0.5rem;">
+                        Use Hint (3)
+                    </button>
+                    <button id="restart-button" class="glass-button" style="width: 100%;">
+                        Restart Level
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Game Stage -->
+            <main class="game-stage">
+                <div class="canvas-wrapper" id="original-container">
+                    <span class="canvas-label">ORIGINAL</span>
+                    <canvas id="original-canvas" width="800" height="600"></canvas>
+                    <div id="original-overlay" class="markers-container"></div>
+                </div>
+                <div class="canvas-wrapper" id="modified-container">
+                    <span class="canvas-label">DIFFERENCE</span>
+                    <canvas id="modified-canvas" width="800" height="600"></canvas>
+                    <div id="modified-overlay" class="markers-container"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals & Overlays -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loader"></div>
+        <div class="loading-text" style="margin-top: 1rem; color: var(--color-text-muted);">Loading Assets...</div>
+    </div>
+
+    <div id="game-completed-message" class="glass-panel"
+        style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 3rem; text-align: center; z-index: 100;">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem; color: var(--color-secondary);">Level Complete!</h2>
+        <p style="margin-bottom: 2rem; color: var(--color-text-muted);">You found all differences.</p>
+        <button id="next-game-button" class="glass-button primary">Next Level</button>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Webpack will inject scripts here -->
+</body>
+
+</html>

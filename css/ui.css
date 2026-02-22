@@ -1,0 +1,535 @@
+/**
+ * 게임 UI 스타일 정의
+ * 반응형 레이아웃 및 테마 지원
+ */
+
+/* 기본 스타일 및 레이아웃 */
+.game-container {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Arial', sans-serif;
+  box-sizing: border-box;
+}
+
+/* 테마 스타일 */
+.theme-light {
+  --bg-color: #f5f5f5;
+  --text-color: #333;
+  --primary-color: #2196F3;
+  --secondary-color: #FF9800;
+  --success-color: #4CAF50;
+  --error-color: #F44336;
+  --border-color: #ddd;
+  --overlay-bg: rgba(255, 255, 255, 0.8);
+}
+
+.theme-dark {
+  --bg-color: #263238;
+  --text-color: #eee;
+  --primary-color: #42A5F5;
+  --secondary-color: #FFA726;
+  --success-color: #66BB6A;
+  --error-color: #EF5350;
+  --border-color: #37474F;
+  --overlay-bg: rgba(0, 0, 0, 0.75);
+}
+
+/* 게임 영역 레이아웃 */
+.game-area {
+  width: 100%;
+  margin-bottom: 20px;
+  background-color: var(--bg-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* 캔버스 컨테이너 */
+.canvas-container {
+  display: flex;
+  width: 100%;
+  height: auto;
+  position: relative;
+}
+
+/* 캔버스 래퍼 */
+.canvas-wrapper {
+  flex: 1;
+  position: relative;
+  border: 2px solid var(--border-color);
+  box-sizing: border-box;
+  margin: 5px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #000;
+}
+
+/* 캔버스 레이블 */
+.canvas-wrapper.original::before,
+.canvas-wrapper.modified::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: white;
+  border-radius: 4px;
+  z-index: 5;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.canvas-wrapper.original::before {
+  content: '원본';
+}
+
+.canvas-wrapper.modified::before {
+  content: '수정됨';
+}
+
+canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.canvas-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* 게임 상태 바 */
+.game-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 15px;
+  background-color: var(--primary-color);
+  color: white;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.status-item .label {
+  font-size: 14px;
+  margin-right: 5px;
+  font-weight: bold;
+}
+
+.status-item .value {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.status-item.timer .value {
+  color: #ffcc00;
+}
+
+.status-item.score .value {
+  color: #4caf50;
+}
+
+.status-item.differences .value {
+  color: #ffffff;
+}
+
+/* 게임 컨트롤 버튼 */
+.game-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.control-button {
+  padding: 10px 15px;
+  font-size: 14px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--primary-color);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.control-button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.control-button.start {
+  background-color: var(--success-color);
+}
+
+.control-button.restart {
+  background-color: var(--secondary-color);
+}
+
+.control-button.hint {
+  background-color: var(--primary-color);
+}
+
+.control-button.settings {
+  background-color: #607D8B;
+}
+
+.control-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.control-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* 차이점 마커 스타일 */
+.difference-marker {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.difference-marker.found-difference {
+  border: 2px solid var(--success-color);
+  background-color: rgba(76, 175, 80, 0.3);
+  z-index: 5;
+}
+
+.difference-marker.incorrect-click {
+  width: 30px;
+  height: 30px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+}
+
+.difference-marker.incorrect-click::before,
+.difference-marker.incorrect-click::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background-color: var(--error-color);
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.difference-marker.incorrect-click::before {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.difference-marker.incorrect-click::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.hint-marker {
+  position: absolute;
+  border: 3px dashed #FFEB3B;
+  background-color: rgba(255, 235, 59, 0.2);
+  z-index: 15;
+  box-sizing: border-box;
+}
+
+.effect-marker {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.effect-marker.incorrect-click {
+  width: 30px;
+  height: 30px;
+  position: absolute;
+}
+
+.effect-marker.incorrect-click span {
+  position: absolute;
+  width: 100%;
+  height: 3px;
+  background-color: var(--error-color);
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.effect-marker.incorrect-click span:first-child {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.effect-marker.incorrect-click span:last-child {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* 게임 효과 컨테이너 */
+.game-effects-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+/* 전역 효과 */
+.global-effect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.global-effect.discovery-flash {
+  background-color: #4CAF50;
+  opacity: 0;
+  animation: flash-animation 0.5s ease-out;
+}
+
+/* 결과 오버레이 */
+.game-result-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.game-result-overlay.game-over {
+  background-color: rgba(244, 67, 54, 0.7);
+}
+
+.game-result-overlay.game-win {
+  background-color: rgba(76, 175, 80, 0.5);
+}
+
+.result-panel {
+  background-color: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 90%;
+  width: 400px;
+  z-index: 1001;
+}
+
+.result-panel h2 {
+  font-size: 28px;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.result-panel p {
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.result-panel.win h2 {
+  color: var(--success-color);
+}
+
+.result-panel.game-over h2 {
+  color: var(--error-color);
+}
+
+.result-action {
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 4px;
+  background-color: var(--primary-color);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.result-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* 게임 시작/재시작 메시지 */
+.game-start-message,
+.game-restart-message,
+.hint-depleted-message,
+.all-differences-found-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 20px 30px;
+  border-radius: 8px;
+  font-size: 24px;
+  text-align: center;
+  z-index: 100;
+}
+
+.game-start-message {
+  font-size: 48px;
+}
+
+.game-restart-message {
+  font-size: 24px;
+}
+
+.hint-depleted-message {
+  color: #FFEB3B;
+}
+
+.all-differences-found-message {
+  color: #4CAF50;
+}
+
+.confetti {
+  position: absolute;
+  top: -20px;
+  border-radius: 3px;
+  opacity: 0.7;
+  z-index: 950;
+}
+
+/* 애니메이션 정의 */
+@keyframes marker-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+  }
+  
+  70% {
+    transform: scale(1.1);
+    opacity: 0.7;
+    box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+  }
+  
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+  }
+}
+
+@keyframes hint-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 235, 59, 0.7);
+    opacity: 0.7;
+  }
+  
+  70% {
+    box-shadow: 0 0 0 10px rgba(255, 235, 59, 0);
+    opacity: 1;
+  }
+  
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 235, 59, 0);
+    opacity: 0.7;
+  }
+}
+
+/* 반응형 스타일 */
+.small-screen .canvas-container {
+  flex-direction: column;
+}
+
+.small-screen .canvas-wrapper {
+  margin: 5px 0;
+}
+
+.small-screen .game-status {
+  flex-direction: column;
+}
+
+.small-screen .game-controls {
+  flex-direction: column;
+}
+
+.small-screen .control-button {
+  width: 100%;
+}
+
+.medium-screen .canvas-container {
+  flex-direction: row;
+}
+
+.medium-screen .canvas-wrapper {
+  margin: 5px;
+}
+
+/* 애니메이션 효과 */
+@keyframes flash-animation {
+  0% { opacity: 0; }
+  50% { opacity: 0.3; }
+  100% { opacity: 0; }
+}
+
+@keyframes countdown {
+  0% { transform: scale(1.5); opacity: 0; }
+  20% { transform: scale(1); opacity: 1; }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.5); opacity: 0; }
+}
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(-20px); }
+  20% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(20px); }
+}
+
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(100vh) rotate(360deg); }
+}
+
+/* 접근성 개선 스타일 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 키보드 사용자를 위한 포커스 스타일 */
+.control-button:focus-visible {
+  outline: 3px solid var(--secondary-color);
+  outline-offset: 2px;
+}
+
+/* 영구적으로 표시되는 발견된 차이점 */
+.difference-marker.permanently-visible {
+  border: 2px solid var(--success-color);
+  background-color: rgba(76, 175, 80, 0.5);
+} 

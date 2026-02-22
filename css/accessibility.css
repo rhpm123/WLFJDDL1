@@ -1,0 +1,244 @@
+/**
+ * accessibility.css
+ * 웹 접근성을 향상시키기 위한 스타일을 정의합니다.
+ */
+
+/* 접근성 유틸리티 */
+
+/* 화면 리더기 전용 텍스트 (보이지 않지만 스크린 리더가 읽을 수 있음) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 화면 리더기 전용 텍스트 (포커스시 보임) */
+.sr-only-focusable:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 키보드 탐색 시 포커스 표시 향상 */
+*:focus-visible {
+    outline: 3px solid var(--primary-color) !important;
+    outline-offset: 2px !important;
+}
+
+/* 건너뛰기 링크 (페이지 최상단에 위치) */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    padding: 8px;
+    z-index: 9999;
+    background-color: var(--primary-color);
+    color: white;
+    transition: top 0.2s;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+/* 고대비 모드 */
+@media (prefers-contrast: more) {
+    :root {
+        --primary-color: #0000FF;
+        --secondary-color: #008000;
+        --accent-color: #FF8000;
+        --text-primary: #000000;
+        --text-secondary: #000000;
+        --text-tertiary: #000000;
+        --text-inverted: #FFFFFF;
+        --background-primary: #FFFFFF;
+        --background-secondary: #F0F0F0;
+        --background-tertiary: #E0E0E0;
+        --border-color: #000000;
+    }
+}
+
+/* 축소된 모션 설정 */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* 접근성 개선 클래스 */
+
+/* 색상 대비 높임 */
+.high-contrast-text {
+    color: #000000 !important;
+    background-color: #FFFFFF !important;
+    font-weight: bold !important;
+}
+
+/* 텍스트 크기 증가 */
+.larger-text {
+    font-size: 120% !important;
+}
+
+/* 선명한 텍스트 표시 */
+.crisp-text {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* 접근성 친화적 버튼 */
+.a11y-button {
+    min-width: 44px;
+    min-height: 44px; /* 모바일 터치 접근성을 위한 최소 크기 */
+    cursor: pointer;
+    border: 2px solid currentColor;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 읽기 쉬운 글꼴 */
+.readable-font {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+    letter-spacing: 0.01em;
+    line-height: 1.6;
+}
+
+/* 접근성 모드 */
+.a11y-mode {
+    /* 타이포그래피 접근성 향상 */
+    font-size: 110% !important;
+    line-height: 1.8 !important;
+    letter-spacing: 0.02em !important;
+    word-spacing: 0.1em !important;
+    
+    /* 여백 증가 */
+    --spacing-xs: 6px;
+    --spacing-sm: 12px;
+    --spacing-md: 24px;
+    --spacing-lg: 32px;
+    --spacing-xl: 40px;
+    
+    /* 포커스 표시 향상 */
+    --border-color-focus: #FF0000;
+}
+
+.a11y-mode *:focus {
+    outline: 3px solid var(--border-color-focus) !important;
+    outline-offset: 3px !important;
+}
+
+.a11y-mode .btn,
+.a11y-mode .form-control,
+.a11y-mode .card {
+    border-radius: 8px !important;
+    border-width: 2px !important;
+}
+
+.a11y-mode .btn {
+    padding: 10px 20px !important;
+    min-height: 44px !important;
+}
+
+/* 색약/색맹 사용자를 위한 색상 텍스트 도움말 */
+.color-hint::after {
+    content: attr(data-color-hint);
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: 0.8em;
+    color: var(--text-secondary);
+}
+
+/* 시각 장애인을 위한 포커스 가능한 아이콘 */
+.icon-button {
+    padding: 8px;
+    line-height: 1;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.icon-button:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.icon-button .icon-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ARIA 지원 */
+[aria-hidden="true"] {
+    display: none !important;
+}
+
+[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* 접근성 알림 */
+.a11y-alert {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 읽기 모드 */
+.reading-mode {
+    max-width: 75ch;
+    margin: 0 auto;
+    line-height: 1.8;
+    font-size: 1.1em;
+    padding: 1em;
+}
+
+.reading-mode p {
+    margin-bottom: 1.5em;
+}
+
+.reading-mode h1,
+.reading-mode h2,
+.reading-mode h3 {
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+}
+
+/* 텍스트 간격 조정 */
+.text-spacing {
+    letter-spacing: 0.02em;
+    word-spacing: 0.1em;
+    line-height: 1.8;
+}

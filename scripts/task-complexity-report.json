@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "generatedAt": "2025-05-17T15:30:20.375Z",
+    "tasksAnalyzed": 1,
+    "thresholdScore": 5,
+    "projectName": "Taskmaster",
+    "usedResearch": false
+  },
+  "complexityAnalysis": [
+    {
+      "taskId": 11,
+      "taskTitle": "Task #11: 자동 이미지 업로드 및 처리 기능 구현 (Implement Automated Image Upload and Processing)",
+      "complexityScore": 8,
+      "recommendedSubtasks": 8,
+      "expansionPrompt": "Break down the automated image upload and processing implementation into detailed subtasks covering: 1) Frontend drag-and-drop interface, 2) Client-side image preprocessing, 3) Backend image validation and security, 4) Server-side image processing pipeline, 5) Firebase Storage integration, 6) Database metadata management, 7) Image display and caching, and 8) Mobile device camera integration.",
+      "reasoning": "This task involves complex frontend and backend components with significant technical challenges: image processing, security considerations, performance optimization, and integration with Firebase services. The task requires expertise in multiple areas (file handling, image manipulation, cloud storage, security) and involves building a complete pipeline from upload to display with multiple processing steps."
+    }
+  ]
+}
